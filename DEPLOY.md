@@ -86,7 +86,11 @@ npm run seed
 
 ## 4. Deploy ke Vercel
 
-1. Commit & push perubahan ini ke GitHub (`dero-10/pawhaven`).
+1. Commit & push perubahan ini ke GitHub.
+   > Vercel GitHub App harus terpasang di akun **pemilik** repo. Collaborator tidak bisa
+   > memasangnya di repo orang lain, jadi production dideploy dari fork **`bspuluh/pawhaven`**.
+   > Setelah ada perubahan di `dero-10/pawhaven`, klik **Sync fork** di GitHub (atau push ke
+   > kedua remote) supaya Vercel ikut deploy ulang.
 2. https://vercel.com → **Add New → Project** → import repo `pawhaven`.
    Framework otomatis terdeteksi **Next.js**; build command & output biarkan default.
 3. **Environment Variables** (untuk Production, Preview, dan Development):
