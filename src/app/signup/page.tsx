@@ -24,8 +24,8 @@ type AccountType = "private" | "shelter";
 type Errors = Partial<Record<"name" | "email" | "password" | "city" | "terms", string>>;
 
 const ACCOUNT_TYPES: { value: AccountType; label: string }[] = [
-  { value: "private", label: "Pet parent" },
-  { value: "shelter", label: "Shelter / rescue" },
+  { value: "private", label: "Individual" },
+  { value: "shelter", label: "Shelter or rescue" },
 ];
 
 export default function SignupPage() {
@@ -101,8 +101,8 @@ export default function SignupPage() {
         )}
 
         <fieldset>
-          <legend className="text-[13px] font-medium leading-[1.5] text-ink">I’m joining as</legend>
-          <div className="mt-3 grid grid-cols-2 gap-3 sm:gap-4" role="radiogroup" aria-label="I’m joining as">
+          <legend className="text-[13px] font-medium leading-[1.5] text-ink">Account type</legend>
+          <div className="mt-3 grid grid-cols-2 gap-3 sm:gap-4" role="radiogroup" aria-label="Account type" aria-describedby="account-type-hint">
             {ACCOUNT_TYPES.map((t) => {
               const selected = accountType === t.value;
               return (
@@ -121,6 +121,9 @@ export default function SignupPage() {
               );
             })}
           </div>
+          <p id="account-type-hint" className="mt-2 text-[13px] leading-[1.5] text-muted">
+            Every account can both adopt and list pets. Choose shelter only if you post on behalf of an organization.
+          </p>
         </fieldset>
 
         <div className="mt-[25px]">
