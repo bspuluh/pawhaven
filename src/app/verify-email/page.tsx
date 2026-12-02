@@ -70,7 +70,7 @@ function CodeInput({ value, onChange, invalid, onComplete }: { value: string[]; 
 }
 
 export default function VerifyEmailPage() {
-  const { db, ready, verifyEmail, resendVerification } = useStore();
+  const { db, ready, verifyEmail, resendVerification, backend } = useStore();
   const router = useRouter();
   const toast = useToast();
   const email = db.pendingVerificationEmail;
@@ -86,13 +86,13 @@ export default function VerifyEmailPage() {
     return () => clearTimeout(t);
   }, [cooldown]);
 
-  const submit = (digits = code) => {
+  const submit = async (digits = code) => {
     const joined = digits.join("");
     if (joined.length !== LENGTH) {
       setError("Enter the 6-digit code from your email.");
       return;
     }
-    const r = verifyEmail(joined);
+    const r = await verifyEmail(joined);
     if (!r.ok) {
       setError(r.error);
       return;
@@ -102,13 +102,17 @@ export default function VerifyEmailPage() {
     router.push("/pets");
   };
 
-  const resend = () => {
+  const resend = async () => {
     if (cooldown > 0) {
       toast(`You can request another email in ${cooldown} seconds.`, "info");
       return;
     }
-    resendVerification();
     setCooldown(COOLDOWN);
+    const r = await resendVerification();
+    if (!r.ok) {
+      toast(r.error, "error");
+      return;
+    }
     toast(`We’ve sent a new code to ${email}.`);
   };
 
@@ -175,7 +179,7 @@ export default function VerifyEmailPage() {
           />
           <FieldError id="code-error">{error}</FieldError>
           <p id="code-note" className="mt-2 text-[12px] leading-[1.5] text-muted">
-            Demo mode: any 6 digits will verify your account.
+            {backend === "demo" ? "Demo mode: any 6 digits will verify your account." : "Enter the 6-digit code from the email we sent you, or just click the link in it."}
           </p>
 
           <Button type="submit" size="lg" className="mt-6 w-full">

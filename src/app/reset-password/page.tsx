@@ -40,7 +40,7 @@ function InvalidToken() {
 }
 
 function ResetForm() {
-  const { db, ready, resetPassword } = useStore();
+  const { ready, canResetPassword, resetPassword } = useStore();
   const router = useRouter();
   const toast = useToast();
   const token = useSearchParams().get("token") ?? "";
@@ -52,9 +52,9 @@ function ResetForm() {
   const [done, setDone] = useState(false);
 
   if (!ready || done) return <LoadingBlock />;
-  if (!token || !db.resetTokens[token]) return <InvalidToken />;
+  if (!canResetPassword(token)) return <InvalidToken />;
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const errs: typeof errors = {};
     const pw = passwordError(password);
@@ -64,7 +64,7 @@ function ResetForm() {
     setErrors(errs);
     setFormError("");
     if (Object.keys(errs).length) return;
-    const r = resetPassword(token, password);
+    const r = await resetPassword(token, password);
     if (!r.ok) return setFormError(r.error);
     setDone(true);
     toast("Password updated — please log in with your new password.");

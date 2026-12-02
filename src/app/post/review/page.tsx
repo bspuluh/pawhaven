@@ -85,7 +85,7 @@ function ReviewStep() {
     .filter(Boolean)
     .join(" ");
 
-  const onSubmit = () => {
+  const onSubmit = async () => {
     setSubmitError(null);
     if (incomplete) {
       setSubmitError(`Please complete “${STEPS[incomplete - 1].label}” before submitting.`);
@@ -98,7 +98,7 @@ function ReviewStep() {
     }
     setBusy(true);
     flush();
-    const r = submitDraft();
+    const r = await submitDraft();
     if (!r.ok) {
       setBusy(false);
       setSubmitError(r.error);

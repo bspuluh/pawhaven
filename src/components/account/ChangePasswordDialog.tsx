@@ -26,7 +26,7 @@ export function ChangePasswordDialog({ open, onClose }: { open: boolean; onClose
     onClose();
   };
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const er: Errors = {};
     if (!current) er.current = "Enter your current password.";
@@ -36,7 +36,7 @@ export function ChangePasswordDialog({ open, onClose }: { open: boolean; onClose
     if (confirm !== next) er.confirm = "Passwords don’t match.";
     setErrors(er);
     if (Object.keys(er).length) return;
-    const r = changePassword(current, next);
+    const r = await changePassword(current, next);
     if (!r.ok) {
       setErrors({ current: r.error });
       return;

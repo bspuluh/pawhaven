@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useCallback, useContext, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { useStore } from "@/lib/store";
 
 type Tone = "success" | "error" | "info";
 interface ToastItem { id: number; text: string; tone: Tone }
@@ -17,6 +18,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={push}>
       {children}
+      <SyncErrorToaster push={push} />
       <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-6 z-[100] flex flex-col items-center gap-2 px-4">
         {items.map((t) => (
           <div
@@ -35,3 +37,14 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 }
 
 export const useToast = () => useContext(ToastContext);
+
+/** Shows a toast when a background save to the database fails (Supabase mode). */
+function SyncErrorToaster({ push }: { push: (text: string, tone?: Tone) => void }) {
+  const { syncError, clearSyncError } = useStore();
+  useEffect(() => {
+    if (!syncError) return;
+    push(syncError, "error");
+    clearSyncError();
+  }, [syncError, clearSyncError, push]);
+  return null;
+}

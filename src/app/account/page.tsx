@@ -51,7 +51,7 @@ function AccountSettings({ user }: { user: User }) {
 
   const touch = () => setSaved(false);
 
-  const save = (e: React.FormEvent) => {
+  const save = async (e: React.FormEvent) => {
     e.preventDefault();
     const er: Errors = {};
     if (name.trim().length < 2) er.name = "Enter your full name.";
@@ -62,14 +62,19 @@ function AccountSettings({ user }: { user: User }) {
       toast("Please check the highlighted fields.", "error");
       return;
     }
-    const r = updateProfile({ name: name.trim(), email: email.trim().toLowerCase(), city: city.trim(), preferences: prefs });
+    const r = await updateProfile({ name: name.trim(), email: email.trim().toLowerCase(), city: city.trim(), preferences: prefs });
     if (!r.ok) {
       setErrors({ email: r.error });
       toast(r.error, "error");
       return;
     }
     setSaved(true);
-    toast("Your profile changes have been saved.");
+    if (r.data.emailChangePending) {
+      setEmail(user.email);
+      toast(`Saved. We’ve sent a confirmation link to ${email.trim().toLowerCase()} — your email changes once you click it.`, "info");
+    } else {
+      toast("Your profile changes have been saved.");
+    }
   };
 
   const exportData = () => {
@@ -77,13 +82,13 @@ function AccountSettings({ user }: { user: User }) {
     else toast("We couldn’t prepare your data. Please try again.", "error");
   };
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     if (deleteText.trim() !== "DELETE") {
       setDeleteError("Type DELETE in capital letters to confirm.");
       return;
     }
     router.push("/");
-    deleteAccount();
+    await deleteAccount();
     toast("Your account has been deleted. Take care.", "info");
   };
 

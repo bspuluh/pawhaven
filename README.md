@@ -2,7 +2,9 @@
 
 A pet adoption & rehoming marketplace — "A best friend. A fresh start." Built from the PawHaven Figma design as a fully working static front end.
 
-**Stack:** Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS v4. There is no backend yet: all data goes through a mock store (`src/lib/store.tsx`) persisted in `localStorage`, ready to be swapped for Supabase.
+**Stack:** Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Supabase (Postgres, Auth, Storage, Realtime).
+
+With `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_ANON_KEY` set, all data lives in Supabase. Without them the app runs as an offline demo backed by `localStorage`. **Deploying (Vercel + Supabase): see [`DEPLOY.md`](DEPLOY.md).**
 
 ## Run locally
 
@@ -13,7 +15,7 @@ npm run dev
 
 Open http://localhost:3000.
 
-Demo accounts (mock):
+Demo accounts (offline demo mode, or after `npm run seed` on Supabase):
 - `demo@pawhaven.app` / `pawhaven123` — regular user with listings, applications and messages
 - `admin@pawhaven.app` / `pawhaven123` — moderator (Moderation workspace)
 

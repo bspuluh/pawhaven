@@ -16,7 +16,7 @@ const DEMO = { email: "demo@pawhaven.app", password: "pawhaven123" };
 const safeNext = (n: string | null) => (n && n.startsWith("/") && !n.startsWith("//") ? n : "/pets");
 
 function LoginForm() {
-  const { login, currentUser, ready } = useStore();
+  const { login, currentUser, ready, backend } = useStore();
   const router = useRouter();
   const params = useSearchParams();
   const toast = useToast();
@@ -34,7 +34,7 @@ function LoginForm() {
     if (ready && currentUser && !submitting.current) router.replace(next);
   }, [ready, currentUser, router, next]);
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const errs: typeof errors = {};
     if (!email.trim()) errs.email = "Please enter your email address.";
@@ -44,8 +44,9 @@ function LoginForm() {
     setFormError("");
     if (Object.keys(errs).length) return;
 
+    if (submitting.current) return;
     submitting.current = true;
-    const r = login(email, password);
+    const r = await login(email, password);
     if (!r.ok) {
       submitting.current = false;
       if (/verify your email/i.test(r.error)) {
@@ -121,6 +122,7 @@ function LoginForm() {
         </Link>
       </p>
 
+      {(backend === "demo" || process.env.NEXT_PUBLIC_SHOW_DEMO_LOGIN === "true") && (
       <div className="mt-8 rounded-[12px] border border-dashed border-field px-4 py-3 text-center text-[12px] leading-[1.5] text-muted">
         Demo account: <span className="font-medium text-ink">{DEMO.email}</span> / <span className="font-medium text-ink">{DEMO.password}</span>
         <button
@@ -136,6 +138,7 @@ function LoginForm() {
           Use demo
         </button>
       </div>
+      )}
 
       <p className="mt-10 text-center text-[12px] leading-[1.5] text-muted">
         By continuing, you agree to our{" "}

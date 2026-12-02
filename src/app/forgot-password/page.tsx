@@ -13,16 +13,17 @@ export default function ForgotPasswordPage() {
   const toast = useToast();
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
-  const [sent, setSent] = useState<{ email: string; token: string } | null>(null);
+  const [sent, setSent] = useState<{ email: string; token: string | null } | null>(null);
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const v = email.trim();
     if (!v) return setError("Please enter your email address.");
     if (!EMAIL_RE.test(v)) return setError("Please enter a valid email address.");
     setError("");
-    const r = requestPasswordReset(v);
+    const r = await requestPasswordReset(v);
     if (r.ok) setSent({ email: v, token: r.data });
+    else setError(r.error);
   };
 
   if (sent) {
@@ -38,12 +39,14 @@ export default function ForgotPasswordPage() {
             <br className="hidden sm:block" /> The link expires in 60 minutes.
           </p>
 
-          <div className="mt-7 rounded-[12px] border border-dashed border-field bg-white px-4 py-3 text-[13px] leading-[1.5] text-muted">
-            Demo mode — no email is sent.{" "}
-            <Link href={`/reset-password?token=${encodeURIComponent(sent.token)}`} className="font-semibold text-brand hover:underline">
-              Demo: open reset link
-            </Link>
-          </div>
+          {sent.token && (
+            <div className="mt-7 rounded-[12px] border border-dashed border-field bg-white px-4 py-3 text-[13px] leading-[1.5] text-muted">
+              Demo mode — no email is sent.{" "}
+              <Link href={`/reset-password?token=${encodeURIComponent(sent.token)}`} className="font-semibold text-brand hover:underline">
+                Demo: open reset link
+              </Link>
+            </div>
+          )}
 
           <ButtonLink href="/login" size="lg" className="mt-7 w-full">
             Back to log in
@@ -52,9 +55,10 @@ export default function ForgotPasswordPage() {
             variant="outline"
             size="lg"
             className="mt-[18px] w-full !border-field !text-brand"
-            onClick={() => {
-              const r = requestPasswordReset(sent.email);
-              if (r.ok) setSent({ email: sent.email, token: r.data });
+            onClick={async () => {
+              const r = await requestPasswordReset(sent.email);
+              if (!r.ok) return toast(r.error, "error");
+              setSent({ email: sent.email, token: r.data });
               toast("We’ve sent another reset link.");
             }}
           >

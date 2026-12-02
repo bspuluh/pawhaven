@@ -59,7 +59,7 @@ export default function SignupPage() {
     return e;
   };
 
-  const submit = (ev: React.FormEvent) => {
+  const submit = async (ev: React.FormEvent) => {
     ev.preventDefault();
     const e = validate();
     setErrors(e);
@@ -69,8 +69,9 @@ export default function SignupPage() {
       document.getElementById(first)?.focus();
       return;
     }
+    if (submitting.current) return;
     submitting.current = true;
-    const r = signup({ name, email, password, city, accountType });
+    const r = await signup({ name, email, password, city, accountType });
     if (!r.ok) {
       submitting.current = false;
       if (/already exists/i.test(r.error)) setErrors({ email: r.error });
