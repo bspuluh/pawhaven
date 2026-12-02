@@ -325,6 +325,14 @@ alter table public.messages        enable row level security;
 alter table public.reports         enable row level security;
 alter table public.support_tickets enable row level security;
 
+-- Explicit API grants (works whether or not the project auto-grants new tables). RLS still filters every row.
+grant usage on schema public to anon, authenticated;
+grant select on all tables in schema public to anon, authenticated;
+grant insert, update, delete on all tables in schema public to authenticated;
+grant insert on public.support_tickets to anon;
+grant execute on function public.increment_pet_views(uuid) to anon, authenticated;
+grant execute on function public.mark_conversation_read(uuid) to authenticated;
+
 -- Users may edit only the harmless columns of their own profile (never `role`).
 revoke update on public.profiles from anon, authenticated;
 grant update (name, city, bio) on public.profiles to authenticated;
