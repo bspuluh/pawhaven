@@ -27,6 +27,7 @@ Tanpa env var Supabase, aplikasi otomatis jalan di **mode demo** (localStorage) 
    Region: **Southeast Asia (Singapore)** kalau penggunanya di Indonesia. Simpan password database.
 2. Buka **SQL Editor** → **New query** → salin seluruh isi
    `supabase/migrations/20261202000000_init.sql` → **Run**. Harus "Success. No rows returned".
+   Ulangi untuk `supabase/migrations/20261203000000_workflow_guards.sql` (query baru, lalu **Run**).
 3. **Project Settings → API** (atau *Data API*): catat
    - **Project URL** → `NEXT_PUBLIC_SUPABASE_URL`
    - **anon / publishable key** → `NEXT_PUBLIC_SUPABASE_ANON_KEY`
@@ -142,6 +143,7 @@ Listing baru berstatus *pending review* dan baru tampil publik setelah admin men
 | File | Isi |
 |---|---|
 | `supabase/migrations/20261202000000_init.sql` | Tabel, RLS, trigger, RPC, bucket foto, realtime |
+| `supabase/migrations/20261203000000_workflow_guards.sql` | Penjaga alur: review listing, satu adopter per hewan, blokir dua arah |
 | `src/lib/supabase.ts` | Client Supabase (null kalau env kosong → mode demo) |
 | `src/lib/remote.ts` | Pemetaan baris database ⇄ tipe aplikasi, upload foto |
 | `src/lib/store.tsx` | API `useStore()` yang sama untuk semua halaman, dua backend |
