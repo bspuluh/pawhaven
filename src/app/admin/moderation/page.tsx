@@ -267,7 +267,7 @@ function Workspace() {
         )}
       </div>
 
-      <p className="mt-[47px] text-[13px] leading-[1.5] text-muted">Every decision records the reviewer, timestamp, and reason in the audit trail.</p>
+      <p className="mt-[47px] text-[13px] leading-[1.5] text-muted">Approved listings go live immediately. Rejected listings stay hidden from the public.</p>
 
       {/* Dialogs */}
       <NoteDialog

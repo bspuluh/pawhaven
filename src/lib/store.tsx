@@ -657,6 +657,30 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         sync("send application", () =>
           sb!.from("applications").insert({ id: app.id, pet_id: petId, applicant_id: app.applicantId, status: "submitted", answers }),
         );
+
+        // Open (or reuse) the conversation with the owner and post a first message, so the
+        // "follow the conversation in your messages" step after applying actually has a thread.
+        if (!blockedNow(r.data.id, pet.ownerId)) {
+          let convo = dbRef.current.conversations.find(
+            (c) => c.petId === petId && c.participantIds.includes(r.data.id) && c.participantIds.includes(pet.ownerId),
+          );
+          if (!convo) {
+            const c: Conversation = { id: newId("c"), petId, participantIds: [r.data.id, pet.ownerId], messages: [], lastReadAt: {} };
+            convo = c;
+            update((n) => { n.conversations.unshift(c); });
+            sync("start conversation", () => sb!.from("conversations").insert({ id: c.id, pet_id: petId, participant_ids: c.participantIds }));
+          }
+          const note = answers.message.trim();
+          const text = (`Hi! I just sent an application to adopt ${pet.name}.` + (note ? `\n\n${note}` : "")).slice(0, 2000);
+          const msg = { id: newId("m"), fromId: r.data.id, text, at: nowIso() };
+          const convoId = convo.id;
+          update((n) => {
+            const c = n.conversations.find((x) => x.id === convoId);
+            if (c) { c.messages.push(msg); c.lastReadAt[r.data.id] = msg.at; }
+          });
+          sync("send message", () => sb!.from("messages").insert({ id: msg.id, conversation_id: convoId, from_id: msg.fromId, text }));
+          sync("mark read", () => sb!.rpc("mark_conversation_read", { conversation: convoId }));
+        }
         return ok(app);
       },
       myApplications: () => (meId ? d.applications.filter((a) => a.applicantId === meId) : []),
