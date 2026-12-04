@@ -112,7 +112,8 @@ function MyListings() {
           setPetStatus(pet.id, "active");
           toast(`${pet.name} is live again`);
         } });
-    if (pet.status === "active" || pet.status === "paused" || pet.status === "pending_review")
+    // Only a live listing can be marked adopted (the database refuses it while a listing is in review).
+    if (pet.status === "active" || pet.status === "paused")
       items.push({ label: "Mark as adopted", onSelect: () => setPending({ kind: "adopted", pet }) });
     items.push({ label: "Delete listing", tone: "danger", onSelect: () => setPending({ kind: "delete", pet }) });
     return items;
